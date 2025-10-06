@@ -1,0 +1,212 @@
+html
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">➕ Yeni Hasta Ekle</h2>
+    
+    <!-- Hata Mesajları -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-danger">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Form Hataları -->
+    {% if form.errors %}
+        <div class="alert alert-warning">
+            <strong>Lütfen şu alanları doldurun:</strong>
+            <ul>
+                {% for field, errors in form.errors.items() %}
+                    {% for error in errors %}
+                        <li>{{ field }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" id="hastaForm">
+                {{ form.csrf_token }}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Hasta Adı Soyadı *</strong></label>
+                            {{ form.hasta_adi(class="form-control", placeholder="Hasta adı soyadı giriniz") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Telefon Numarası *</strong></label>
+                            {{ form.iletisim_numarasi(class="form-control", placeholder="05xx xxx xx xx") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Konu / İşlem *</strong></label>
+                            {{ form.konu(class="form-control", placeholder="İşlem veya konu giriniz") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Doktor *</strong></label>
+                            {{ form.doktor(class="form-control") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Görüşme Tarihi *</strong></label>
+                            {{ form.gorusme_tarihi(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Randevu Saati *</strong></label>
+                            {{ form.randevu_saati(class="form-control", type="datetime-local") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Durum</strong></label>
+                            {{ form.durum(class="form-control") }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Operasyon Tarihi</strong></label>
+                            {{ form.operasyon_tarihi(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Yeniden Aranacak Tarih</strong></label>
+                            {{ form.yeniden_aranacak_tarih(class="form-control", type="date") }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saç Ekim Bilgileri -->
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">Saç Ekim Bilgileri (Opsiyonel)</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Ekim Tarihi</strong></label>
+                                    {{ form.ekim_tarihi(class="form-control", type="date") }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Ekim Bölgesi</strong></label>
+                                    {{ form.ekim_bolgesi(class="form-control", placeholder="Ekim bölgesi") }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Greft Sayısı</strong></label>
+                                    {{ form.greft_sayisi(class="form-control", placeholder="Greft sayısı") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3 mt-3">
+                    <label class="form-label"><strong>Görüşme Notları</strong></label>
+                    {{ form.gorusme_notu(class="form-control", rows="4", placeholder="Görüşme notlarınızı buraya yazın...") }}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save"></i> Hastayı Kaydet
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-label {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.alert ul {
+    margin-bottom: 0;
+}
+</style>
+
+<script>
+// Zorunlu alanları işaretle
+document.addEventListener('DOMContentLoaded', function() {
+    const requiredFields = document.querySelectorAll('select[required], input[required]');
+    requiredFields.forEach(field => {
+        const label = field.closest('.mb-3').querySelector('.form-label');
+        if (label && !label.innerHTML.includes('*')) {
+            label.innerHTML += ' *';
+        }
+    });
+    
+    // Tarih kontrolleri
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const currentDateTime = now.toISOString().slice(0, 16);
+    
+    const gorusmeTarihi = document.querySelector('input[name="gorusme_tarihi"]');
+    const randevuSaati = document.querySelector('input[name="randevu_saati"]');
+    
+    if (gorusmeTarihi) gorusmeTarihi.min = today;
+    if (randevuSaati) randevuSaati.min = currentDateTime;
+});
+
+// Form gönderim kontrolü
+document.getElementById('hastaForm').addEventListener('submit', function(e) {
+    let missingFields = [];
+    const requiredFields = this.querySelectorAll('[required]');
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            missingFields.push(field.name);
+            field.style.borderColor = 'red';
+        } else {
+            field.style.borderColor = '';
+        }
+    });
+    
+    if (missingFields.length > 0) {
+        e.preventDefault();
+        alert('Lütfen tüm zorunlu alanları doldurun! (* ile işaretli alanlar)');
+    }
+});
+</script>
+{% endblock %}

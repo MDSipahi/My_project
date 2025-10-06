@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">🔄 Yaklaşan Randevular</h2>
+    
+    {% if randevular %}
+        <div class="row">
+            {% for randevu in randevular %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="fas fa-bell"></i>
+                                Randevu Yaklaşıyor - {{ randevu.randevu_saati.split(' ')[1][:5] }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">{{ randevu.hasta_adi }}</h6>
+                            <p class="card-text">
+                                <strong>Telefon:</strong> {{ randevu.iletisim_numarasi }}<br>
+                                <strong>İşlem:</strong> {{ randevu.konu }}<br>
+                                <strong>Doktor:</strong> {{ get_doktor_adi(randevu.doktor) }}<br>
+                                <strong>Randevu:</strong> {{ randevu.randevu_saati }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            Yaklaşan randevu bulunmamaktadır.
+        </div>
+    {% endif %}
+    
+    <div class="mt-3">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Hasta Listesine Dön</a>
+    </div>
+</div>
+
+<style>
+.card {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

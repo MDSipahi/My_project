@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">🏥 Hasta Takip Sistemi</h2>
+    
+    <!-- Hızlı Erişim Butonları -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('hasta_ekle') }}" class="btn btn-success btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                <i class="fas fa-user-plus fa-2x mb-2"></i>
+                <span>Yeni Hasta Ekle</span>
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('yaklasan_randevular') }}" class="btn btn-warning btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                <i class="fas fa-bell fa-2x mb-2"></i>
+                <span>Yaklaşan Randevular</span>
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('bildirim_test') }}" class="btn btn-info btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                <i class="fas fa-test fa-2x mb-2"></i>
+                <span>Bildirim Testi</span>
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <button type="button" class="btn btn-secondary btn-lg w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3" onclick="location.reload()">
+                <i class="fas fa-sync-alt fa-2x mb-2"></i>
+                <span>Listeyi Yenile</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtreleme Butonları -->
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">🔍 Filtreleme Seçenekleri</h5>
+        </div>
+        <div class="card-body">
+            <!-- Durum Filtreleme -->
+            <div class="mb-3">
+                <strong>Durum:</strong>
+                <div class="btn-group btn-group-sm mt-1" role="group">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary {% if not durum_filtre %}active{% endif %}">Tümü</a>
+                    <a href="{{ url_for('index', durum_filtre='olumlu') }}" class="btn btn-outline-success {% if durum_filtre == 'olumlu' %}active{% endif %}">Olumlu</a>
+                    <a href="{{ url_for('index', durum_filtre='kararsiz') }}" class="btn btn-outline-warning {% if durum_filtre == 'kararsiz' %}active{% endif %}">Kararsız</a>
+                    <a href="{{ url_for('index', durum_filtre='olumsuz') }}" class="btn btn-outline-danger {% if durum_filtre == 'olumsuz' %}active{% endif %}">Olumsuz</a>
+                </div>
+            </div>
+
+            <!-- Hasta Tipi Filtreleme -->
+            <div class="mb-3">
+                <strong>Hasta Tipi:</strong>
+                <div class="btn-group btn-group-sm mt-1" role="group">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary {% if not hasta_tipi %}active{% endif %}">Tümü</a>
+                    <a href="{{ url_for('index', hasta_tipi='sac_ekim') }}" class="btn btn-outline-primary {% if hasta_tipi == 'sac_ekim' %}active{% endif %}">Saç Ekim</a>
+                    <a href="{{ url_for('index', hasta_tipi='diger') }}" class="btn btn-outline-info {% if hasta_tipi == 'diger' %}active{% endif %}">Diğer</a>
+                </div>
+            </div>
+
+            <!-- Doktor Filtreleme -->
+            <div class="mb-3">
+                <strong>Doktor:</strong>
+                <div class="btn-group btn-group-sm mt-1 flex-wrap" role="group">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary {% if not doktor_filtre %}active{% endif %}">Tüm Doktorlar</a>
+                    {% for kod, ad in DOKTORLAR %}
+                    <a href="{{ url_for('index', doktor_filtre=kod) }}" class="btn btn-outline-dark {% if doktor_filtre == kod %}active{% endif %}">{{ ad.split(' ')[1] }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hasta Listesi -->
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📋 Hasta Listesi ({{ hastalar|length }} hasta)</h5>
+            <span class="badge bg-light text-dark">{{ durum_filtre or 'Tüm Durumlar' }} • {{ hasta_tipi or 'Tüm Tipler' }} • {{ doktor_filtre or 'Tüm Doktorlar' }}</span>
+        </div>
+        <div class="card-body p-0">
+            {% if hastalar %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Durum</th>
+                            <th>Hasta Adı</th>
+                            <th>İletişim</th>
+                            <th>Konu</th>
+                            <th>Randevu</th>
+                            <th>Doktor</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hasta in hastalar %}
+                        <tr>
+                            <td>
+                                <span class="badge" style="background-color: {{ hasta.durum_gostergesi }}; color: white;">
+                                    {% if hasta.durum == 'olumlu' %}Olumlu
+                                    {% elif hasta.durum == 'kararsiz' %}Kararsız
+                                    {% elif hasta.durum == 'olumsuz' %}Olumsuz
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <strong>{{ hasta.hasta_adi }}</strong>
+                                {% if hasta.ekim_tarihi %}
+                                <br><small class="text-muted">🏷️ Saç Ekim</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ hasta.iletisim_numarasi }}</td>
+                            <td>{{ hasta.konu }}</td>
+                            <td>
+                                {% if hasta.randevu_saati %}
+                                <strong>{{ hasta.randevu_saati.split(' ')[0] }}</strong>
+                                <br><small>{{ hasta.randevu_saati.split(' ')[1][:5] }}</small>
+                                {% else %}
+                                <span class="text-muted">Belirtilmemiş</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ get_doktor_adi(hasta.doktor) }}</span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('hasta_duzenle', id=hasta.id) }}" class="btn btn-primary" title="Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form action="{{ url_for('hasta_sil', id=hasta.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-danger" onclick="return confirm('Bu hastayı silmek istediğinize emin misiniz?')" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                    {% if hasta.randevu_saati %}
+                                    <a href="{{ url_for('postop_ekle', hasta_id=hasta.id) }}" class="btn btn-info" title="Postop Ekle">
+                                        <i class="fas fa-stethoscope"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Henüz hasta kaydı bulunmamaktadır</h5>
+                <p class="text-muted">Yeni hasta eklemek için "Yeni Hasta Ekle" butonuna tıklayın</p>
+                <a href="{{ url_for('hasta_ekle') }}" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> İlk Hastayı Ekle
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- İstatistikler -->
+    {% if hastalar %}
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h4>{{ hastalar|selectattr('durum', 'equalto', 'olumlu')|list|length }}</h4>
+                    <p>Olumlu Durum</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-dark bg-warning">
+                <div class="card-body text-center">
+                    <h4>{{ hastalar|selectattr('durum', 'equalto', 'kararsiz')|list|length }}</h4>
+                    <p>Kararsız Durum</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body text-center">
+                    <h4>{{ hastalar|selectattr('durum', 'equalto', 'olumsuz')|list|length }}</h4>
+                    <p>Olumsuz Durum</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h4>{{ hastalar|selectattr('randevu_saati')|list|length }}</h4>
+                    <p>Randevulu Hasta</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Font Awesome için CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+.btn-lg {
+    min-height: 100px;
+    transition: all 0.3s ease;
+}
+.btn-lg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.table th {
+    border-top: none;
+}
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: none;
+}
+</style>
+
+<script>
+// Otomatik yenileme (5 dakikada bir)
+setTimeout(function() {
+    location.reload();
+}, 300000); // 5 dakika
+
+// Bildirim kontrolü
+function checkBildirimler() {
+    fetch('/bildirim_test')
+        .then(response => response.json())
+        .then(data => {
+            if (data.test_randevular && data.test_randevular.length > 0) {
+                console.log('Yaklaşan randevular:', data.test_randevular);
+            }
+        });
+}
+
+// Her 30 saniyede bir bildirim kontrol et
+setInterval(checkBildirimler, 30000);
+</script>
+{% endblock %}

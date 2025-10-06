@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Hasta Bilgilerini Düzenle</h2>
+    <form method="POST">
+        {{ form.csrf_token }}
+        <div class="form-group">
+            {{ form.hasta_adi.label }}
+            {{ form.hasta_adi(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.iletisim_numarasi.label }}
+            {{ form.iletisim_numarasi(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.konu.label }}
+            {{ form.konu(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.gorusme_tarihi.label }}
+            {{ form.gorusme_tarihi(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.operasyon_tarihi.label }}
+            {{ form.operasyon_tarihi(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.yeniden_aranacak_tarih.label }}
+            {{ form.yeniden_aranacak_tarih(class="form-control") }}
+        </div>
+        <div class="form-group">
+            {{ form.gorusme_notu.label }}
+            {{ form.gorusme_notu(class="form-control", rows=5) }}
+        </div>
+        <button type="submit" class="btn btn-primary">Güncelle</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">İptal</a>
+    </form>
+{% endblock %}
